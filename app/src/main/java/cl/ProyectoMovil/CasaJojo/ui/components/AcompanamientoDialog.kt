@@ -1,7 +1,7 @@
-package cl.ProyectoMovil.CasaJojo.component
+package cl.ProyectoMovil.CasaJojo.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,20 +12,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+
+
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import cl.ProyectoMovil.CasaJojo.utils.ENSALADA_INCLUIDA
+import cl.ProyectoMovil.CasaJojo.utils.formatearPrecio
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AcompanamientoDialog(
     nombre: String,
     descripcion: String,
-    image: Int,
+    image: String?,
     precio: Int,
     opciones: List<String>,
     onDismiss: () -> Unit,
@@ -52,10 +54,9 @@ fun AcompanamientoDialog(
                         .fillMaxWidth()
                         .height(170.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = image),
+                    ImagenProducto(
+                        imagen = image,
                         contentDescription = "Imagen de $nombre",
-                        contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
                     IconButton(
@@ -82,7 +83,7 @@ fun AcompanamientoDialog(
                             .padding(12.dp)
                     ) {
                         Text(
-                            text = "$$precio",
+                            text = formatearPrecio(precio),
                             color = Color.Black,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium,
@@ -119,7 +120,7 @@ fun AcompanamientoDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Elige tu acompañamiento",
+                            text = "Elige tu agregado",
                             color = Color.White,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold
@@ -170,6 +171,14 @@ fun AcompanamientoDialog(
                             }
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = "Incluye: $ENSALADA_INCLUIDA",
+                        color = Color.Gray,
+                        style = MaterialTheme.typography.bodySmall
+                    )
 
                     Spacer(modifier = Modifier.height(24.dp))
 

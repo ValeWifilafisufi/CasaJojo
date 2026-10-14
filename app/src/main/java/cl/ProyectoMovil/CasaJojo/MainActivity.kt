@@ -1,23 +1,23 @@
 package cl.ProyectoMovil.CasaJojo
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import cl.ProyectoMovil.CasaJojo.screens.MenuScreen
 import cl.ProyectoMovil.CasaJojo.ui.theme.CasaJojoTheme
+import cl.ProyectoMovil.CasaJojo.ui.views.MenuScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // La app es solo oscura: forzamos íconos claros en la barra de estado
+        // y de navegación (si no, en un teléfono con tema claro se verían negros sobre negro).
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         setContent {
             CasaJojoTheme {
                 MenuScreen()

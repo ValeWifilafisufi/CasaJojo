@@ -1,6 +1,5 @@
-package cl.ProyectoMovil.CasaJojo.component
+package cl.ProyectoMovil.CasaJojo.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,16 +8,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cl.ProyectoMovil.CasaJojo.model.Plato
+import cl.ProyectoMovil.CasaJojo.data.room.PlatoEntity
+import cl.ProyectoMovil.CasaJojo.utils.formatearPrecio
 
 @Composable
 fun FoodCard(
-    plato: Plato,
+    plato: PlatoEntity,
+    agregados: List<String>,
     onAgregarConAcompanamiento: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -28,9 +27,9 @@ fun FoodCard(
         AcompanamientoDialog(
             nombre = plato.nombre,
             descripcion = plato.descripcion,
-            image = plato.imagenResId,
+            image = plato.imagen,
             precio = plato.precio,
-            opciones = plato.acompanamientos,
+            opciones = agregados,
             onDismiss = { mostrarModal = false },
             onConfirmar = { acompanamiento ->
                 mostrarModal = false
@@ -43,7 +42,7 @@ fun FoodCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1C1C1E)),
         elevation = CardDefaults.cardElevation(8.dp),
-        modifier = modifier.width(220.dp)
+        modifier = modifier
     ) {
         Column {
             Box(
@@ -51,10 +50,9 @@ fun FoodCard(
                     .fillMaxWidth()
                     .height(130.dp)
             ) {
-                Image(
-                    painter = painterResource(id = plato.imagenResId),
+                ImagenProducto(
+                    imagen = plato.imagen,
                     contentDescription = "Imagen de ${plato.nombre}",
-                    contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
 
@@ -84,7 +82,7 @@ fun FoodCard(
                         .padding(8.dp)
                 ) {
                     Text(
-                        text = "$${plato.precio}",
+                        text = formatearPrecio(plato.precio),
                         color = Color.Black,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelLarge,
@@ -122,7 +120,7 @@ fun FoodCard(
                     shape = RoundedCornerShape(50.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Agregar menú +", fontWeight = FontWeight.Bold)
+                    Text("Armar mi menú +", fontWeight = FontWeight.Bold)
                 }
             }
         }
