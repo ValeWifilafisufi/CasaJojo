@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import cl.ProyectoMovil.CasaJojo.ui.theme.CasaJojoTheme
-import cl.ProyectoMovil.CasaJojo.ui.views.MenuScreen
+import cl.ProyectoMovil.CasaJojo.ui.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CasaJojoTheme {
-                MenuScreen()
+                AppNavigation()
             }
         }
     }

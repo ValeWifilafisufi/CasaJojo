@@ -21,3 +21,9 @@ fun fechaDeHoy(): String {
     val formato = SimpleDateFormat("EEEE d 'de' MMMM", Locale.forLanguageTag("es-CL"))
     return formato.format(Date()).replaceFirstChar { it.uppercase() }
 }
+
+// Horas de retiro disponibles: "12:00", "12:15", ... "16:00".
+fun horasDeRetiro(): List<String> =
+    (RETIRO_DESDE_MIN..RETIRO_HASTA_MIN step RETIRO_INTERVALO_MIN).map {
+        String.format(Locale.ROOT, "%02d:%02d", it / 60, it % 60)
+    }
