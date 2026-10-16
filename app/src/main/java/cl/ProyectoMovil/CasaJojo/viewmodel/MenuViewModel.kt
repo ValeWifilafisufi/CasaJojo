@@ -26,7 +26,7 @@ data class MenuUiState(
 class MenuViewModel(application: Application) : AndroidViewModel(application) {
 
     private val baseDeDatos = AppDatabase.getInstance(application)
-    private val repositorio = MenuRepository(baseDeDatos.platoDao(), baseDeDatos.agregadoDao())
+    private val repositorio = MenuRepository(baseDeDatos.platoDao(), baseDeDatos.agregadoDao(), baseDeDatos.pedidoDao())
 
     private val busqueda = MutableStateFlow("")
     private val fecha = fechaDeHoy()
