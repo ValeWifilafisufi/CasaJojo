@@ -19,6 +19,7 @@ data class PlatoEntity(
     val imagen: String? = null,
     val tipo: TipoProducto = TipoProducto.FIJO,
     val etiqueta: String? = null,
+    val esDelDia: Boolean = false,
     // true  = se ofrece HOY a los clientes.
     // false = está registrado pero hoy no se ofrece (el admin lo debe  activa).
     val estaDisponible: Boolean = true

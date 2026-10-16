@@ -22,7 +22,7 @@ val productosIniciales = listOf(
         precio = 4600,
         imagen = "guatitas",
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
+        esDelDia = true,
         estaDisponible = true
     ),
     PlatoEntity(
@@ -30,15 +30,16 @@ val productosIniciales = listOf(
         descripcion = "Lentejas caseras con verduras de la estación. $INCLUYE",
         precio = 4600,
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
+        esDelDia = true,
         estaDisponible = false
     ),
+
     PlatoEntity(
         nombre = "Porotos",
         descripcion = INCLUYE,
         precio = 4600,
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
+        esDelDia = true,
         estaDisponible = false
     ),
     PlatoEntity(
@@ -46,15 +47,15 @@ val productosIniciales = listOf(
         descripcion = INCLUYE,
         precio = 4600,
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
-        estaDisponible = false
+        esDelDia = true,
+        estaDisponible = true
     ),
     PlatoEntity(
         nombre = "Charquicán",
         descripcion = INCLUYE,
         precio = 4600,
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
+        esDelDia = true,
         estaDisponible = false
     ),
     PlatoEntity(
@@ -62,7 +63,7 @@ val productosIniciales = listOf(
         descripcion = INCLUYE,
         precio = 4600,
         tipo = TipoProducto.DEL_DIA,
-        etiqueta = "Plato del día",
+        esDelDia = true,
         estaDisponible = false
     ),
 
@@ -74,6 +75,7 @@ val productosIniciales = listOf(
         precio = 4600,
         tipo = TipoProducto.VEGETARIANO,
         etiqueta = "Vegetariana",
+        esDelDia = true,
         estaDisponible = true
     ),
     PlatoEntity(
@@ -82,6 +84,7 @@ val productosIniciales = listOf(
         precio = 4600,
         tipo = TipoProducto.VEGETARIANO,
         etiqueta = "Vegetariana",
+        esDelDia = true,
         estaDisponible = false
     ),
 
@@ -90,25 +93,34 @@ val productosIniciales = listOf(
         nombre = "Cerdo mongoliano",
         descripcion = "Cerdo salteado al wok con cebollín, sésamo y salsa de la casa.",
         precio = 4600,
+        tipo = TipoProducto.FIJO,
+        esDelDia = false,
         imagen = "cerdo_mongoliano"
     ),
     PlatoEntity(
         nombre = "Filete de pollo",
         descripcion = INCLUYE,
-        precio = 4600
+        precio = 4600,
+        tipo = TipoProducto.FIJO,
+        esDelDia = false,
     ),
 
     // Platos fijos ($4.800)
     PlatoEntity(
         nombre = "Pollo asado",
         descripcion = INCLUYE,
-        precio = 4800
+        precio = 4800,
+        tipo = TipoProducto.FIJO,
+        esDelDia = false,
     ),
     PlatoEntity(
         nombre = "Carne al jugo",
         descripcion = INCLUYE,
-        precio = 4800
-    )
+        precio = 4800,
+        tipo = TipoProducto.FIJO,
+        esDelDia = false,
+    ),
+
 )
 
 // "Agregados de hoy": el cliente elige 1. El mix de ensaladas va siempre incluido por default

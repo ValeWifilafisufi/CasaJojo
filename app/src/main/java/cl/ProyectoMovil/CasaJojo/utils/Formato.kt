@@ -3,8 +3,10 @@ package cl.ProyectoMovil.CasaJojo.utils
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.SimpleTimeZone
 
 // 4600 -> "$4.600" formateo chileno punto como separador de miles
 fun formatearPrecio(precio: Int): String {
@@ -27,3 +29,10 @@ fun horasDeRetiro(): List<String> =
     (RETIRO_DESDE_MIN..RETIRO_HASTA_MIN step RETIRO_INTERVALO_MIN).map {
         String.format(Locale.ROOT, "%02d:%02d", it / 60, it % 60)
     }
+
+fun estaAbierto(): Boolean {
+    val ahora = Calendar.getInstance()
+    val horaActual = ahora.get(Calendar.HOUR_OF_DAY) // Retorna la hora en formato 0 a 23
+
+    return horaActual in HORA_APERTURA until HORA_CIERRE
+}

@@ -42,13 +42,15 @@ abstract class AppDatabase : RoomDatabase() {
                     .addCallback(object : Callback() {
                         // Se ejecuta cuando el archivo de la base se crea por primera vez.
                         override fun onCreate(db: SupportSQLiteDatabase) {
-                            cargarDatosIniciales()
+                            super.onCreate(db)
+                            cargarDatosIniciales(context.applicationContext)
                         }
 
                         // Al subir "version", la base se borra y se recrea SIN pasar por
                         // onCreate: por eso volvemos a cargar los datos aquí también.
                         override fun onDestructiveMigration(db: SupportSQLiteDatabase) {
-                            cargarDatosIniciales()
+                            super.onDestructiveMigration(db)
+                            cargarDatosIniciales(context.applicationContext)
                         }
                     })
                     .build()
@@ -56,10 +58,12 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        private fun cargarDatosIniciales() {
+        private fun cargarDatosIniciales(context: Context) {
             CoroutineScope(Dispatchers.IO).launch {
-                INSTANCE?.platoDao()?.insertarTodos(productosIniciales)
-                INSTANCE?.agregadoDao()?.insertarTodos(agregadosIniciales)
+                // Obtenemos la instancia de manera segura una vez creada
+                val database = getInstance(context)
+                database.platoDao().insertarTodos(productosIniciales)
+                database.agregadoDao().insertarTodos(agregadosIniciales)
             }
         }
     }

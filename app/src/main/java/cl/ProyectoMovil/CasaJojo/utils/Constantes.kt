@@ -12,3 +12,6 @@ const val RETIRO_INTERVALO_MIN = 15
 
 // Tiempo aproximado que demora la cocina desde que se confirma el pedido.
 const val MINUTOS_PREPARACION = 20
+
+const val HORA_APERTURA = 9
+const val HORA_CIERRE = 16
