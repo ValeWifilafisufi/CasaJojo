@@ -1,12 +1,19 @@
 package cl.ProyectoMovil.CasaJojo.ui.navigation
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import cl.ProyectoMovil.CasaJojo.ui.components.Encabezado
 import cl.ProyectoMovil.CasaJojo.ui.views.CarritoScreen
 import cl.ProyectoMovil.CasaJojo.ui.views.MenuScreen
+import cl.ProyectoMovil.CasaJojo.utils.fechaDeHoy
 import cl.ProyectoMovil.CasaJojo.viewmodel.CarritoViewModel
 
 private const val RUTA_MENU = "menu"
@@ -15,21 +22,34 @@ private const val RUTA_CARRITO = "carrito"
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-    // Se crea aquí (nivel de la Activity) para que menú y carrito compartan el mismo carrito.
     val carritoViewModel: CarritoViewModel = viewModel()
+    val carritoEstado by carritoViewModel.estado.collectAsStateWithLifecycle()
 
-    NavHost(navController = navController, startDestination = RUTA_MENU) {
-        composable(RUTA_MENU) {
-            MenuScreen(
-                carritoViewModel = carritoViewModel,
+    Scaffold(
+        topBar = {
+            Encabezado(
+                fecha = fechaDeHoy(),
+                cantidadCarrito = carritoEstado.cantidadTotal,
                 onAbrirCarrito = { navController.navigate(RUTA_CARRITO) }
             )
         }
-        composable(RUTA_CARRITO) {
-            CarritoScreen(
-                carritoViewModel = carritoViewModel,
-                onVolver = { navController.popBackStack() }
-            )
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = RUTA_MENU,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(RUTA_MENU) {
+                MenuScreen(
+                    carritoViewModel = carritoViewModel
+                )
+            }
+            composable(RUTA_CARRITO) {
+                CarritoScreen(
+                    carritoViewModel = carritoViewModel,
+                    onVolver = { navController.popBackStack() }
+                )
+            }
         }
     }
 }
