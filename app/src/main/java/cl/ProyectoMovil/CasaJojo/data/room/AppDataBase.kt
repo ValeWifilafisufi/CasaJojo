@@ -13,14 +13,15 @@ import kotlinx.coroutines.launch
 // de esquema estamos. Cada vez que agregues o cambies una columna/tabla,
 // sube "version" en 1.
 @Database(
-    entities = [PlatoEntity::class, AgregadoEntity::class],
-    version = 1,
+    entities = [PlatoEntity::class, AgregadoEntity::class, PedidoEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun platoDao(): PlatoDao
     abstract fun agregadoDao(): AgregadoDao
+    abstract fun pedidoDao(): PedidoDao
 
     companion object {
         // Volatile + synchronized: una ÚNICA instancia de la base en toda la app.
@@ -64,6 +65,13 @@ abstract class AppDatabase : RoomDatabase() {
                 val database = getInstance(context)
                 database.platoDao().insertarTodos(productosIniciales)
                 database.agregadoDao().insertarTodos(agregadosIniciales)
+
+                // Datos de prueba para el panel de administrador
+                val pedidosPrueba = listOf(
+                    PedidoEntity(nombreCliente = "Camila Rojas", descripcionItems = "2× Guatitas a la Jardinera\n1× Cerdo mongoliano · Arroz normal", total = 13800, horaRetiro = "14:30", estado = "Pendiente"),
+                    PedidoEntity(nombreCliente = "Matías González", descripcionItems = "1× Menú casero\n1× Pollo al jugo · Puré de papas", total = 9200, horaRetiro = "14:00", estado = "En preparación")
+                )
+                database.pedidoDao().insertarTodos(pedidosPrueba)
             }
         }
     }

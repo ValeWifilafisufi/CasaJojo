@@ -1,8 +1,10 @@
 package cl.ProyectoMovil.CasaJojo.data.room
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 // El DAO declara QUÉ consultas existen; Room genera el código que las ejecuta.
@@ -23,4 +25,17 @@ interface PlatoDao {
 
     @Insert
     suspend fun insertarTodos(platos: List<PlatoEntity>)
+
+    // Consultas exclusivas para el panel de administración
+    @Query("SELECT * FROM platos ORDER BY id DESC")
+    fun verTodos(): Flow<List<PlatoEntity>>
+
+    @Insert
+    suspend fun insertar(plato: PlatoEntity)
+
+    @Update
+    suspend fun actualizar(plato: PlatoEntity)
+
+    @Delete
+    suspend fun eliminar(plato: PlatoEntity)
 }
