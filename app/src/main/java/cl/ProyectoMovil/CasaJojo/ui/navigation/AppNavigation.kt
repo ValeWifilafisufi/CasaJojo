@@ -18,6 +18,9 @@ import cl.ProyectoMovil.CasaJojo.ui.views.MenuScreen
 import cl.ProyectoMovil.CasaJojo.utils.fechaDeHoy
 import cl.ProyectoMovil.CasaJojo.viewmodel.AdminViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.CarritoViewModel
+import androidx.compose.foundation.layout.Column
+import androidx.navigation.compose.currentBackStackEntryAsState
+import cl.ProyectoMovil.CasaJojo.ui.components.AvisoPedido
 
 private const val RUTA_MENU = "menu"
 private const val RUTA_CARRITO = "carrito"
@@ -28,15 +31,19 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val carritoViewModel: CarritoViewModel = viewModel()
     val carritoEstado by carritoViewModel.estado.collectAsStateWithLifecycle()
+    val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
 
     Scaffold(
         topBar = {
-            Encabezado(
-                fecha = fechaDeHoy(),
-                cantidadCarrito = carritoEstado.cantidadTotal,
-                onAbrirCarrito = { navController.navigate(RUTA_CARRITO) },
-                onAbrirPerfil = { navController.navigate(RUTA_ADMIN) }
-            )
+            Column {
+                Encabezado(
+                    fecha = fechaDeHoy(),
+                    cantidadCarrito = carritoEstado.cantidadTotal,
+                    onAbrirCarrito = { navController.navigate(RUTA_CARRITO) },
+                    onAbrirPerfil = { navController.navigate(RUTA_ADMIN) }
+                )
+                if (rutaActual != RUTA_ADMIN) AvisoPedido()
+            }
         }
     ) { innerPadding ->
         NavHost(
