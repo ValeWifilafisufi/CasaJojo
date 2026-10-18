@@ -69,10 +69,10 @@ private val FondoChip = Color(0xFF2C2C2E)
 @Composable
 fun CarritoScreen(
     carritoViewModel: CarritoViewModel,
+    nombreCliente: String = "Cliente", // <-- Nuevo parámetro con valor por defecto
     onVolver: () -> Unit
 ) {
     val estado by carritoViewModel.estado.collectAsStateWithLifecycle()
-    // rememberSaveable: el selector de hora sigue abierto si el teléfono rota.
     var mostrarSelectorHora by rememberSaveable { mutableStateOf(false) }
 
     if (mostrarSelectorHora) {
@@ -80,7 +80,10 @@ fun CarritoScreen(
             onDismiss = { mostrarSelectorHora = false },
             onConfirmar = { hora ->
                 mostrarSelectorHora = false
-                carritoViewModel.confirmarPedido(hora)
+                carritoViewModel.confirmarPedido(
+                    hora = hora,
+                    nombreCliente = nombreCliente
+                )
             }
         )
     }

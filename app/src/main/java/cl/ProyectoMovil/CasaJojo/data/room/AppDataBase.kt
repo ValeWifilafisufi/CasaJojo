@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 // de esquema estamos. Cada vez que agregues o cambies una columna/tabla,
 // sube "version" en 1.
 @Database(
-    entities = [PlatoEntity::class, AgregadoEntity::class, PedidoEntity::class],
+    entities = [PlatoEntity::class, AgregadoEntity::class, PedidoEntity::class, UsuarioEntity::class],
     version = 2,
     exportSchema = false
 )
@@ -22,6 +22,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun platoDao(): PlatoDao
     abstract fun agregadoDao(): AgregadoDao
     abstract fun pedidoDao(): PedidoDao
+    abstract fun usuarioDao(): UsuarioDao
 
     companion object {
         // Volatile + synchronized: una ÚNICA instancia de la base en toda la app.

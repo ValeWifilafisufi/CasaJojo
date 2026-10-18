@@ -1,0 +1,123 @@
+package cl.ProyectoMovil.CasaJojo.ui.views
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.ProyectoMovil.CasaJojo.viewmodel.RegistroViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RegistroScreen(
+    viewModel: RegistroViewModel,
+    onRegistroExitoso: ()-> Unit,
+    onVolver: () -> Unit
+){
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    LaunchedEffect(estado.exito){
+        if (estado.exito){
+            onRegistroExitoso()
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Crear Cuenta",
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
+        OutlinedTextField(
+            value = estado.correo,
+            onValueChange = viewModel::cambioCorreo,
+            label = { Text("Correo electrónico") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = estado.nombre,
+            onValueChange = viewModel::cambioNombre,
+            label = { Text("Nombre") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+            value = estado.telefono,
+            onValueChange = viewModel::cambioTelefono,
+            label = { Text("Teléfono") },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
+        OutlinedTextField(
+            value = estado.contraseña,
+            onValueChange = viewModel::cambioContraseña,
+            label = { Text("Contraseña") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
+        OutlinedTextField(
+            value = estado.confirmacionContraseña,
+            onValueChange = viewModel::cambioConfirmacion,
+            label = { Text("Confirmar contraseña") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+        )
+
+        estado.error?.let { msg ->
+            Text(
+                text = msg,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
+
+        Button(
+            onClick = viewModel::registrar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 24.dp)
+        ) {
+            Text("Registrarse")
+        }
+
+        TextButton(
+            onClick = onVolver,
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
+            Text("¿Ya tienes cuenta? Volver")
+        }
+    }
+}
