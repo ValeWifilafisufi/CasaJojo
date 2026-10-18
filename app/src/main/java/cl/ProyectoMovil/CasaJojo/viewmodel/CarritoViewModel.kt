@@ -25,11 +25,13 @@ data class CarritoUiState(
 }
 
 // Un único CarritoViewModel se comparte entre el menú (agrega platos) y la
-// pantalla del carrito (modifica y confirma). No usa Room: el carrito vive en memoria
-// mientras la app está abierta (no hay pago, el pedido se retira en el local).
+// pantalla del carrito (modifica y confirma). El carrito vive en memoria mientras la app
+// está abierta; al CONFIRMAR, el pedido se guarda en Room para que el admin lo vea
+// (no hay pago, el pedido se retira en el local).
 class CarritoViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val pedidoDao = AppDatabase.getInstance(application).pedidoDao()
+    private val baseDeDatos = AppDatabase.getInstance(application)
+    private val pedidoDao = baseDeDatos.pedidoDao()
 
     private val _estado = MutableStateFlow(CarritoUiState())
     val estado: StateFlow<CarritoUiState> = _estado.asStateFlow()
@@ -63,7 +65,8 @@ class CarritoViewModel(application: Application) : AndroidViewModel(application)
         actual.copy(items = actual.items.filterNot { it.clave == clave })
     }
 
-    // Guarda el resumen del pedido (para la alerta) y deja el carrito vacío.
+    // Guarda el pedido en la base de datos (el admin lo ve en su panel), arma el resumen
+    // para la alerta y deja el carrito vacío.
     fun confirmarPedido(hora: String, nombreCliente: String = "Cliente") {
         val actual = _estado.value
         if (actual.items.isEmpty()) return
@@ -72,10 +75,11 @@ class CarritoViewModel(application: Application) : AndroidViewModel(application)
         val cantidadRaciones = actual.cantidadTotal
 
         val descripcion = actual.items.joinToString("\n") { item ->
-            "${item.cantidad}× ${item.nombre}" + if (item.acompanamiento.isNotBlank()) " · ${item.acompanamiento}" else ""
+            val agregado = if (item.acompanamiento.isBlank()) "" else " · ${item.acompanamiento}"
+            "${item.cantidad}× ${item.nombre}$agregado"
         }
 
-        // Inserta el nuevo pedido envuelto en una lista como requiere PedidoDao.insertarTodos()
+        // Inserta el nuevo pedido en Room pasando el nombre de la sesión activa
         viewModelScope.launch {
             pedidoDao.insertarTodos(
                 listOf(

@@ -121,7 +121,10 @@ fun AdminScreen(viewModel: AdminViewModel) {
                                 platoAEditar = plato
                                 mostrarDialogo = true
                             },
-                            onEliminar = { viewModel.eliminarPlato(plato) }
+                            onEliminar = { viewModel.eliminarPlato(plato) },
+                            onCambiarDisponible = { disponible ->
+                                viewModel.guardarPlato(plato.copy(estaDisponible = disponible), false)
+                            }
                         )
                     }
                 }
@@ -160,6 +163,27 @@ fun CustomTab(titulo: String, icono: @Composable () -> Unit, seleccionado: Boole
     }
 }
 
+// Cómo ve el admin cada tipo de plato que trae un pedido (texto y color de la etiqueta).
+// Para cambiar los nombres que se muestran, edita solo este bloque.
+private fun TipoProducto.categoriaPedido(): Pair<String, Color> = when (this) {
+    TipoProducto.DEL_DIA, TipoProducto.VEGETARIANO -> "Menú del día" to Color(0xFFF59E0B)
+    TipoProducto.FIJO -> "Arma tu menú (fijo)" to Color(0xFF81C784)
+}
+
+@Composable
+private fun EtiquetaCategoria(texto: String, color: Color) {
+    Text(
+        text = texto,
+        color = color,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .border(1.dp, color.copy(alpha = 0.6f), RoundedCornerShape(50))
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    )
+}
+
+
 @Composable
 fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
     Card(
@@ -184,6 +208,18 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(pedido.nombreCliente, style = MaterialTheme.typography.bodyMedium, color = GrisTexto)
+
+            // Qué pidió el cliente: menú del día o menú fijo (arma tu menú).
+            val categorias = pedido.tipos.map { it.categoriaPedido() }.distinct()
+            if (categorias.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    categorias.forEach { (texto, color) -> EtiquetaCategoria(texto, color) }
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider(color = LineaDivisora)
@@ -233,7 +269,12 @@ fun BotonEstado(texto: String, estadoActual: String, colorActivoText: Color, col
 }
 
 @Composable
-fun PlatoAdminCard(plato: PlatoEntity, onEditar: () -> Unit, onEliminar: () -> Unit) {
+fun PlatoAdminCard(
+    plato: PlatoEntity,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit,
+    onCambiarDisponible: (Boolean) -> Unit
+) {
     val textoTipo = if (plato.tipo == TipoProducto.FIJO) "Plato" else "Menú preparado"
 
     Card(
@@ -246,6 +287,16 @@ fun PlatoAdminCard(plato: PlatoEntity, onEditar: () -> Unit, onEliminar: () -> U
                 Text("$textoTipo · ${plato.descripcion}", maxLines = 1, style = MaterialTheme.typography.bodySmall, color = GrisTexto)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("$${plato.precio}", style = MaterialTheme.typography.bodyMedium, color = NaranjaJoJo)
+                // Interruptor "disponible hoy": los clientes solo ven los platos disponibles.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = plato.estaDisponible,
+                        onCheckedChange = onCambiarDisponible,
+                        colors = SwitchDefaults.colors(checkedTrackColor = NaranjaJoJo, checkedThumbColor = FondoOscuro)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(if (plato.estaDisponible) "Disponible hoy" else "No disponible", color = GrisTexto, fontSize = 12.sp)
+                }
             }
             Row {
                 IconButton(onClick = onEditar) { Icon(Icons.Default.Edit, contentDescription = "Editar", tint = GrisTexto) }

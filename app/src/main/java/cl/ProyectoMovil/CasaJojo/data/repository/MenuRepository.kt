@@ -25,6 +25,11 @@ class MenuRepository(
     val todosLosPlatos: Flow<List<PlatoEntity>> = platoDao.verTodos()
     val pedidosActuales: Flow<List<PedidoEntity>> = pedidoDao.verPedidosActuales()
 
+    // El cliente confirma su carrito, el pedido queda guardado para el panel del admin
+    suspend fun insertarPedido(pedido: PedidoEntity) {
+        pedidoDao.insertar(pedido)
+    }
+
     suspend fun cambiarEstadoPedido(pedido: PedidoEntity, nuevoEstado: String) {
         pedidoDao.actualizar(pedido.copy(estado = nuevoEstado))
     }

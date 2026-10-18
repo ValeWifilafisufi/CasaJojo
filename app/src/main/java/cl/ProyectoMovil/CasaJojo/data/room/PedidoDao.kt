@@ -13,7 +13,9 @@ interface PedidoDao {
 
     @Insert
     suspend fun insertarTodos(pedidos: List<PedidoEntity>)
-
+    // Guarda un pedido nuevo (el que confirma el cliente desde el carrito)
+    @Insert
+    suspend fun insertar(pedido: PedidoEntity)
     @Update
     suspend fun actualizar(pedido: PedidoEntity)
 }
