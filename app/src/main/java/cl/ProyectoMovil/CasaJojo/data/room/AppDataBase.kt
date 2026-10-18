@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 // sube "version" en 1.
 @Database(
     entities = [PlatoEntity::class, AgregadoEntity::class, PedidoEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
