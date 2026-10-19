@@ -1,6 +1,9 @@
+
 package cl.ProyectoMovil.CasaJojo.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import cl.ProyectoMovil.CasaJojo.data.preferences.SesionPreferencias
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,16 +14,26 @@ data class SesionUiState(
     val esAdmin: Boolean = false
 )
 
-class AuthViewModel : ViewModel() {
+// La sesión se guarda en el dispositivo: al abrir la app se recupera la que había.
+class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _sesion = MutableStateFlow(SesionUiState())
+    private val preferencias = SesionPreferencias(application)
+
+    private val _sesion = MutableStateFlow(
+        SesionUiState(
+            nombreUsuario = preferencias.nombreUsuario(),
+            esAdmin = preferencias.esAdmin()
+        )
+    )
     val sesion: StateFlow<SesionUiState> = _sesion.asStateFlow()
 
     fun iniciarSesion(nombre: String, esAdmin: Boolean) {
+        preferencias.guardar(nombre, esAdmin)
         _sesion.update { SesionUiState(nombreUsuario = nombre, esAdmin = esAdmin) }
     }
 
     fun cerrarSesion() {
+        preferencias.borrar()
         _sesion.update { SesionUiState() }
     }
 }

@@ -81,6 +81,7 @@ fun AppNavigation() {
             composable(RUTA_CARRITO) {
                 CarritoScreen(
                     carritoViewModel = carritoViewModel,
+                    nombreCliente = sesionEstado.nombreUsuario ?: "Cliente",
                     onVolver = { navController.popBackStack() }
                 )
             }

@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cl.ProyectoMovil.CasaJojo.data.repository.UsuarioRepository
 import cl.ProyectoMovil.CasaJojo.data.room.AppDatabase
-import cl.ProyectoMovil.CasaJojo.data.room.UsuarioDao
 import cl.ProyectoMovil.CasaJojo.data.room.UsuarioEntity
 import cl.ProyectoMovil.CasaJojo.utils.esEmailAdmin
 import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
@@ -28,7 +28,7 @@ data class RegistroUiState(
 
 class RegistroViewModel(application: Application): AndroidViewModel(application){
 
-    private val usuarioDao = AppDatabase.getInstance(application).usuarioDao()
+    private val usuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao())
     private val privEstado = MutableStateFlow(RegistroUiState())
     val estado: StateFlow<RegistroUiState> = privEstado.asStateFlow()
 
@@ -58,13 +58,13 @@ class RegistroViewModel(application: Application): AndroidViewModel(application)
             return
         }
         viewModelScope.launch {
-            val existe = usuarioDao.obtenerPorCorreo((actual.correo.trim()))
+            val existe = usuarioRepository.buscarPorCorreo(actual.correo)
             if (existe != null){
                 privEstado.update { it.copy(error = "El correo ya esta registrado.") }
                 return@launch
             }
 
-            usuarioDao.insertar(
+            usuarioRepository.registrar(
                 UsuarioEntity(
                     correo = actual.correo.trim(),
                     nombre = actual.nombre.trim(),

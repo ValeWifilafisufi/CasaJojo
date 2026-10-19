@@ -3,6 +3,7 @@ package cl.ProyectoMovil.CasaJojo.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.ProyectoMovil.CasaJojo.data.repository.UsuarioRepository
 import cl.ProyectoMovil.CasaJojo.data.room.AppDatabase
 import cl.ProyectoMovil.CasaJojo.utils.esEmailAdmin
 import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
@@ -23,7 +24,7 @@ data class LoginUiState(
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val usuarioDao = AppDatabase.getInstance(application).usuarioDao()
+    private val usuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao())
     private val privEstado = MutableStateFlow(LoginUiState())
     val estado: StateFlow<LoginUiState> = privEstado.asStateFlow()
 
@@ -44,7 +45,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            val usuario = usuarioDao.obtenerPorCorreo(actual.correo.trim())
+            val usuario = usuarioRepository.buscarPorCorreo(actual.correo)
 
             if (usuario == null) {
                 privEstado.update { it.copy(error = "Correo no registrado") }
