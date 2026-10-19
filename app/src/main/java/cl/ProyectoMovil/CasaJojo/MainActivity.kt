@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import cl.ProyectoMovil.CasaJojo.notificaciones.NotificacionesFCM
 import cl.ProyectoMovil.CasaJojo.notificaciones.PedirPermisoNotificaciones
 import cl.ProyectoMovil.CasaJojo.notificaciones.Recordatorio
 import cl.ProyectoMovil.CasaJojo.ui.theme.CasaJojoTheme
@@ -20,10 +21,15 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        // Deja agendado el próximo recordatorio (si ya estaba agendado, lo reemplaza igual).
+        // Deja agendado el próximo recordatorio local
         Recordatorio.crearCanal(this)
         Recordatorio.programarSiguiente(this)
-        Recordatorio.mostrar(this) // SOLO PARA PROBAR, borrar después
+        Recordatorio.mostrar(this) // Muestra notificación de prueba al abrir la app
+
+        // Inicializar canal de Notificaciones Push (FCM) y suscribirse al tema general
+        NotificacionesFCM.crearCanal(this)
+        NotificacionesFCM.suscribirATema(NotificacionesFCM.TEMA_GENERAL)
+
         setContent {
             CasaJojoTheme {
                 PedirPermisoNotificaciones()

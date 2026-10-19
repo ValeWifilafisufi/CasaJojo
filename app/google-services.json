@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "699345512876",
+    "project_id": "casajojo-b4ee7",
+    "storage_bucket": "casajojo-b4ee7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:699345512876:android:7ee2d0bac5cc544aa37209",
+        "android_client_info": {
+          "package_name": "cl.ProyectoMovil.CasaJojo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB14OMBGOo0wQKNfScsw0X9pxD9C4bKhJM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
