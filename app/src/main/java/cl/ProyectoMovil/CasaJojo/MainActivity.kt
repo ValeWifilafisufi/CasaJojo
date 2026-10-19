@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         // Inicializar canal de Notificaciones Push (FCM) y suscribirse al tema general
         NotificacionesFCM.crearCanal(this)
         NotificacionesFCM.suscribirATema(NotificacionesFCM.TEMA_GENERAL)
-
+        NotificacionesFCM.obtenerToken { }
         setContent {
             CasaJojoTheme {
                 PedirPermisoNotificaciones()
