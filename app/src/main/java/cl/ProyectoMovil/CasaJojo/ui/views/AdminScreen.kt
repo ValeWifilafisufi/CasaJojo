@@ -1,14 +1,20 @@
 package cl.ProyectoMovil.CasaJojo.ui.views
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -22,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -32,7 +39,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.ProyectoMovil.CasaJojo.data.room.PedidoEntity
 import cl.ProyectoMovil.CasaJojo.data.room.PlatoEntity
 import cl.ProyectoMovil.CasaJojo.model.TipoProducto
+import cl.ProyectoMovil.CasaJojo.ui.components.ImagenProducto
+import cl.ProyectoMovil.CasaJojo.utils.guardarFotoDePlato
 import cl.ProyectoMovil.CasaJojo.viewmodel.AdminViewModel
+import kotlinx.coroutines.launch
 
 private val NaranjaJoJo = Color(0xFFF59E0B)
 private val FondoOscuro = Color(0xFF0A0A0A)
@@ -287,6 +297,12 @@ fun PlatoAdminCard(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
     ) {
         Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            ImagenProducto(
+                imagen = plato.imagen,
+                contentDescription = plato.nombre,
+                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp))
+            )
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(plato.nombre, style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text("$textoTipo · ${plato.descripcion}", maxLines = 1, style = MaterialTheme.typography.bodySmall, color = GrisTexto)
@@ -326,13 +342,26 @@ fun PlatoFormDialog(
     var tipoSeleccionado by remember { mutableStateOf(if (platoInicial?.tipo == TipoProducto.FIJO) "Plato" else "Menú Preparado") }
     var expandirDropdown by remember { mutableStateOf(false) }
 
+    // Recurso nativo: la galería. El selector de fotos del sistema no pide permisos: el
+    // usuario elige una imagen y la app solo recibe esa. Se copia a la carpeta privada de la app.
+    var imagen by remember { mutableStateOf(platoInicial?.imagen) }
+    val contexto = LocalContext.current
+    val alcance = rememberCoroutineScope()
+    val selectorFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            alcance.launch { guardarFotoDePlato(contexto, uri)?.let { imagen = it } }
+        }
+    }
+
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = FondoTarjeta,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(24.dp)) {
+            // verticalScroll: con la foto el formulario es más alto; así el botón de guardar
+            // siempre se alcanza (pantallas bajas o teclado abierto).
+            Column(modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
                         Text("GESTIÓN DE MENÚ", color = NaranjaJoJo, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
@@ -411,6 +440,28 @@ fun PlatoFormDialog(
                     }
                 }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Foto del plato: vista previa + botón que abre la galería
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ImagenProducto(
+                        imagen = imagen,
+                        contentDescription = "Foto del plato",
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp))
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            selectorFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LineaDivisora),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
+                    ) {
+                        Icon(Icons.Default.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (imagen == null) "Elegir foto" else "Cambiar foto")
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -428,9 +479,9 @@ fun PlatoFormDialog(
                             val precioFinal = precioStr.toIntOrNull() ?: 0
 
                             val platoAGuardar = platoInicial?.copy(
-                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal
+                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal, imagen = imagen
                             ) ?: PlatoEntity(
-                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal
+                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal, imagen = imagen
                             )
                             onGuardar(platoAGuardar, esNuevo)
                         },
