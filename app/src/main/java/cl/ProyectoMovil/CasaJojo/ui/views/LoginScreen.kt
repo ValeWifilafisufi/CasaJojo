@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -23,7 +23,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.ProyectoMovil.CasaJojo.R
 import cl.ProyectoMovil.CasaJojo.viewmodel.LoginViewModel
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+
+@Composable
+fun AnimacionLogin() {
+    val composicion by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.animacion_food))
+    val progreso by animateLottieCompositionAsState(
+        composition = composicion,
+        iterations = LottieConstants.IterateForever
+    )
+
+    LottieAnimation(
+        composition = composicion,
+        progress = { progreso },
+        modifier = Modifier
+            .size(200.dp)
+            .padding(bottom = 16.dp)
+    )
+}
 
 @Composable
 fun LoginScreen(
@@ -60,6 +83,9 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            AnimacionLogin()
+
             Text(
                 text = "Iniciar Sesión",
                 style = MaterialTheme.typography.headlineMedium,
@@ -82,7 +108,6 @@ fun LoginScreen(
                     .fillMaxWidth()
                     .padding(top = 8.dp)
             )
-
 
             estado.error?.let { msg ->
                 Text(
@@ -109,5 +134,4 @@ fun LoginScreen(
             }
         }
     }
-
 }

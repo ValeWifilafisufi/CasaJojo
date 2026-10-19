@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -26,14 +27,38 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cl.ProyectoMovil.CasaJojo.R
 import cl.ProyectoMovil.CasaJojo.ui.components.FoodCard
 import cl.ProyectoMovil.CasaJojo.utils.ENSALADA_INCLUIDA
 import cl.ProyectoMovil.CasaJojo.viewmodel.CarritoViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.MenuViewModel
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import kotlinx.coroutines.launch
+
+@Composable
+fun AnimacionNoEncontrado() {
+    val composicion by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.animacion_no_encontrado))
+    val progreso by animateLottieCompositionAsState(
+        composition = composicion,
+        iterations = LottieConstants.IterateForever
+    )
+
+    LottieAnimation(
+        composition = composicion,
+        progress = { progreso },
+        modifier = Modifier
+            .size(180.dp)
+            .padding(bottom = 8.dp)
+    )
+}
 
 @Composable
 fun MenuScreen(
@@ -54,7 +79,7 @@ fun MenuScreen(
             contentPadding = PaddingValues(top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            //BUSCADOR
+            // BUSCADOR
             item {
                 OutlinedTextField(
                     value = estado.busqueda,
@@ -68,13 +93,23 @@ fun MenuScreen(
                 )
             }
 
+            // ESTADO DE BÚSQUEDA SIN RESULTADOS
             if (platosDelDia.isEmpty() && almuerzosFijos.isEmpty() && estado.busqueda.isNotBlank()) {
                 item {
-                    Text(
-                        text = "No encontramos platos con ese nombre.",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 40.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        AnimacionNoEncontrado()
+                        Text(
+                            text = "No encontramos platos con ese nombre.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
 

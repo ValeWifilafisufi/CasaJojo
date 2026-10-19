@@ -54,22 +54,45 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cl.ProyectoMovil.CasaJojo.R
 import cl.ProyectoMovil.CasaJojo.model.ItemCarrito
 import cl.ProyectoMovil.CasaJojo.ui.components.ImagenProducto
 import cl.ProyectoMovil.CasaJojo.utils.MINUTOS_PREPARACION
 import cl.ProyectoMovil.CasaJojo.utils.formatearPrecio
 import cl.ProyectoMovil.CasaJojo.utils.horasDeRetiro
 import cl.ProyectoMovil.CasaJojo.viewmodel.CarritoViewModel
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 
 private val Naranja = Color(0xFFFFA726)
 private val FondoTarjeta = Color(0xFF1C1C1E)
 private val FondoChip = Color(0xFF2C2C2E)
 
+@Composable
+fun AnimacionCarritoVacio() {
+    val composicion by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.animacion_carrito_vacio))
+    val progreso by animateLottieCompositionAsState(
+        composition = composicion,
+        iterations = LottieConstants.IterateForever
+    )
+
+    LottieAnimation(
+        composition = composicion,
+        progress = { progreso },
+        modifier = Modifier
+            .size(200.dp)
+            .padding(bottom = 8.dp)
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CarritoScreen(
     carritoViewModel: CarritoViewModel,
-    nombreCliente: String = "Cliente", // <-- Nuevo parámetro con valor por defecto
+    nombreCliente: String = "Cliente",
     onVolver: () -> Unit
 ) {
     val estado by carritoViewModel.estado.collectAsStateWithLifecycle()
@@ -145,6 +168,10 @@ fun CarritoScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                    // Aquí se carga la animación del carrito vacío
+                    AnimacionCarritoVacio()
+
                     Text(
                         text = "Tu carrito está vacío",
                         color = Color.White,
