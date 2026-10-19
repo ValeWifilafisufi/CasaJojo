@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,9 +38,14 @@ fun RegistroScreen(
             onRegistroExitoso()
         }
     }
+    // imePadding: cuando se abre el teclado, el contenido se acomoda por encima de él.
+    // verticalScroll: con 5 campos, si la pantalla es baja (o hay teclado) se puede deslizar
+    // hasta el botón "Registrarse". Si hay espacio, el formulario queda centrado.
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally

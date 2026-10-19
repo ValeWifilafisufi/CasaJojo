@@ -55,7 +55,7 @@ class RegistroViewModel(application: Application): AndroidViewModel(application)
         }
         if (actual.contraseña != actual.confirmacionContraseña){
             privEstado.update{ it.copy(error = "Las contraseñas no coinciden")}
-
+            return
         }
         viewModelScope.launch {
             val existe = usuarioDao.obtenerPorCorreo((actual.correo.trim()))
