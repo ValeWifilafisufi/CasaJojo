@@ -238,11 +238,16 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Botones de estado actualizados con color verde activo
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BotonEstado("Pendiente", pedido.estado, Color(0xFFEF5350), Color(0xFF4A1A1A), Modifier.weight(1f)) { onEstadoChange("Pendiente") }
-                BotonEstado("En preparación", pedido.estado, NaranjaJoJo, Color(0xFF4A340A), Modifier.weight(1f)) { onEstadoChange("En preparación") }
-                BotonEstado("Listo para retiro", pedido.estado, Color(0xFF81C784), Color(0xFF1B3B22), Modifier.weight(1f)) { onEstadoChange("Listo para retiro") }
+            // Botones de estado: 2 filas de 2 para que los textos quepan en pantallas angostas
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    BotonEstado("Pendiente", pedido.estado, Color(0xFFEF5350), Color(0xFF4A1A1A), Modifier.weight(1f)) { onEstadoChange("Pendiente") }
+                    BotonEstado("En preparación", pedido.estado, NaranjaJoJo, Color(0xFF4A340A), Modifier.weight(1f)) { onEstadoChange("En preparación") }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    BotonEstado("Listo para retiro", pedido.estado, Color(0xFF81C784), Color(0xFF1B3B22), Modifier.weight(1f)) { onEstadoChange("Listo para retiro") }
+                    BotonEstado("Entregado", pedido.estado, Color(0xFF64B5F6), Color(0xFF12304A), Modifier.weight(1f)) { onEstadoChange("Entregado") }
+                }
             }
         }
     }
