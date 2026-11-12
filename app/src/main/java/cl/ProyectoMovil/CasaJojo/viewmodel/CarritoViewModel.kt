@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cl.ProyectoMovil.CasaJojo.data.room.AppDatabase
+import cl.ProyectoMovil.CasaJojo.data.repository.MenuRepository
 import cl.ProyectoMovil.CasaJojo.data.room.PedidoEntity
 import cl.ProyectoMovil.CasaJojo.data.room.PlatoEntity
 import cl.ProyectoMovil.CasaJojo.model.ItemCarrito
@@ -26,12 +27,11 @@ data class CarritoUiState(
 
 // Un único CarritoViewModel se comparte entre el menú (agrega platos) y la
 // pantalla del carrito (modifica y confirma). El carrito vive en memoria mientras la app
-// está abierta; al CONFIRMAR, el pedido se guarda en Room para que el admin lo vea
+// está abierta; al CONFIRMAR, el pedido se guarda en Firestore para que el admin lo vea
 // (no hay pago, el pedido se retira en el local).
 class CarritoViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val baseDeDatos = AppDatabase.getInstance(application)
-    private val pedidoDao = baseDeDatos.pedidoDao()
+    private val repositorio = MenuRepository()
 
     private val _estado = MutableStateFlow(CarritoUiState())
     val estado: StateFlow<CarritoUiState> = _estado.asStateFlow()
@@ -79,17 +79,15 @@ class CarritoViewModel(application: Application) : AndroidViewModel(application)
             "${item.cantidad}× ${item.nombre}$agregado"
         }
 
-        // Inserta el nuevo pedido en Room pasando el nombre de la sesión activa
+        // Inserta el nuevo pedido pasando el nombre de la sesión activa
         viewModelScope.launch {
-            pedidoDao.insertarTodos(
-                listOf(
-                    PedidoEntity(
-                        nombreCliente = nombreCliente.ifBlank { "Cliente" },
-                        descripcionItems = descripcion,
-                        total = totalPedido,
-                        horaRetiro = hora,
-                        estado = "Pendiente"
-                    )
+            repositorio.insertarPedido(
+                PedidoEntity(
+                    nombreCliente = nombreCliente.ifBlank { "Cliente" },
+                    descripcionItems = descripcion,
+                    total = totalPedido,
+                    horaRetiro = hora,
+                    estado = "Pendiente"
                 )
             )
         }

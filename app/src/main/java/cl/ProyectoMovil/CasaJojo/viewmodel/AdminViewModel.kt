@@ -46,8 +46,7 @@ class AdminViewModel(private val repository: MenuRepository) : ViewModel() {
     // Fábrica manual para inyectar el repositorio
     class Factory(private val context: Context) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            val db = AppDatabase.getInstance(context)
-            val repository = MenuRepository(db.platoDao(), db.agregadoDao(), db.pedidoDao())
+            val repository = MenuRepository()
             @Suppress("UNCHECKED_CAST")
             return AdminViewModel(repository) as T
         }

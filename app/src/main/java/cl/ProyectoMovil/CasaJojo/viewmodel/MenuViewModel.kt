@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 // Todo lo que la pantalla necesita para dibujarse, en un solo objeto.
 data class MenuUiState(
@@ -25,8 +26,7 @@ data class MenuUiState(
 // "estado" y le avisa de lo que hace el usuario (por ejemplo, escribir en el buscador).
 class MenuViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val baseDeDatos = AppDatabase.getInstance(application)
-    private val repositorio = MenuRepository(baseDeDatos.platoDao(), baseDeDatos.agregadoDao(), baseDeDatos.pedidoDao())
+    private val repositorio = MenuRepository()
 
     private val busqueda = MutableStateFlow("")
     private val fecha = fechaDeHoy()

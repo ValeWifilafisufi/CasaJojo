@@ -3,15 +3,14 @@ package cl.ProyectoMovil.CasaJojo.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cl.ProyectoMovil.CasaJojo.data.repository.AuthResult
 import cl.ProyectoMovil.CasaJojo.data.repository.UsuarioRepository
-import cl.ProyectoMovil.CasaJojo.data.room.AppDatabase
 import cl.ProyectoMovil.CasaJojo.data.room.UsuarioEntity
 import cl.ProyectoMovil.CasaJojo.utils.MIN_PASSWORD
 import cl.ProyectoMovil.CasaJojo.utils.esContraseñaValida
 import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
 import cl.ProyectoMovil.CasaJojo.utils.esNombreValido
 import cl.ProyectoMovil.CasaJojo.utils.esTelefonoValido
-import cl.ProyectoMovil.CasaJojo.utils.hashPassword
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +29,7 @@ data class RegistroUiState(
 
 class RegistroViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val usuarioRepository = UsuarioRepository(AppDatabase.getInstance(application).usuarioDao())
+    private val usuarioRepository = UsuarioRepository()
     private val privEstado = MutableStateFlow(RegistroUiState())
     val estado: StateFlow<RegistroUiState> = privEstado.asStateFlow()
 
@@ -71,22 +70,23 @@ class RegistroViewModel(application: Application) : AndroidViewModel(application
         }
 
         viewModelScope.launch {
-            val existe = usuarioRepository.buscarPorCorreo(actual.correo.trim())
-            if (existe != null) {
-                privEstado.update { it.copy(error = "El correo ya está registrado.") }
-                return@launch
-            }
-
-            usuarioRepository.registrar(
+            val resultado = usuarioRepository.registrar(
                 UsuarioEntity(
                     correo = actual.correo.trim(),
                     nombre = actual.nombre.trim(),
                     telefono = actual.telefono.trim(),
-                    contraseña = hashPassword(actual.contraseña) // Guardada con SHA-256
+                    contraseña = actual.contraseña
                 )
             )
 
-            privEstado.update { it.copy(exito = true, error = null) }
+            when (resultado) {
+                is AuthResult.Error -> {
+                    privEstado.update { it.copy(error = resultado.mensaje) }
+                }
+                is AuthResult.Success -> {
+                    privEstado.update { it.copy(exito = true, error = null) }
+                }
+            }
         }
     }
 }

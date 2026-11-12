@@ -43,9 +43,11 @@ dependencies {
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.ui.text)
     implementation(libs.androidx.material3)
-    // Firebase Cloud Messaging (Notificaciones Push)
+    // Firebase Cloud Messaging (Notificaciones Push), Firestore y Auth
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.firestore) // Base de datos en la nube
+    implementation(libs.firebase.auth) // Autenticación segura de Google
 
     // Room base de datos SQLite
     implementation(libs.androidx.room.runtime)
