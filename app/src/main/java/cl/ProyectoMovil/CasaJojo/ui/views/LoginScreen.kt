@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -23,10 +24,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.ProyectoMovil.CasaJojo.R
+import cl.ProyectoMovil.CasaJojo.ui.components.CampoPassword
+import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
 import cl.ProyectoMovil.CasaJojo.viewmodel.LoginViewModel
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -54,21 +57,24 @@ fun AnimacionLogin() {
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
-    onLoginExitoso: (esAdmin: Boolean, nombre: String)-> Unit,
+    onLoginExitoso: (esAdmin: Boolean, nombre: String) -> Unit,
     onIrARegistro: () -> Unit,
     onVolverAlMenu: () -> Unit
-){
+) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
     LaunchedEffect(estado.exito) {
-        if (estado.exito){
+        if (estado.exito) {
             onLoginExitoso(estado.esAdmin, estado.nombreUsuario)
         }
     }
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(24.dp)
+    val correoInvalido = estado.correo.isNotEmpty() && !esEmailValido(estado.correo)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp)
     ) {
         IconButton(
             onClick = onVolverAlMenu,
@@ -79,15 +85,13 @@ fun LoginScreen(
                 contentDescription = "Volver al menú"
             )
         }
-        // imePadding: cuando se abre el teclado, el contenido se acomoda por encima de él.
-        // verticalScroll: si la pantalla es baja (o hay teclado), se puede deslizar hasta
-        // el botón "Ingresar" y el enlace "Regístrate aquí". Si hay espacio, queda centrado.
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -99,19 +103,23 @@ fun LoginScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
+
             OutlinedTextField(
                 value = estado.correo,
                 onValueChange = viewModel::cambioCorreo,
                 label = { Text("Correo electrónico") },
                 singleLine = true,
+                isError = correoInvalido,
+                supportingText = {
+                    if (correoInvalido) Text("Formato de correo no válido")
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth()
             )
-            OutlinedTextField(
+
+            CampoPassword(
                 value = estado.contraseña,
                 onValueChange = viewModel::cambioContraseña,
-                label = {Text("Contraseña")},
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)

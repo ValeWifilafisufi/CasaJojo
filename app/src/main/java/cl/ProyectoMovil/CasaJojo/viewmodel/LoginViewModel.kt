@@ -7,6 +7,7 @@ import cl.ProyectoMovil.CasaJojo.data.repository.UsuarioRepository
 import cl.ProyectoMovil.CasaJojo.data.room.AppDatabase
 import cl.ProyectoMovil.CasaJojo.utils.esEmailAdmin
 import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
+import cl.ProyectoMovil.CasaJojo.utils.hashPassword
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,15 +46,24 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         viewModelScope.launch {
-            val usuario = usuarioRepository.buscarPorCorreo(actual.correo)
+            val correoLimpio = actual.correo.trim()
+            val usuario = usuarioRepository.buscarPorCorreo(correoLimpio)
 
             if (usuario == null) {
                 privEstado.update { it.copy(error = "Correo no registrado") }
-            } else if (usuario.contraseña != actual.contraseña) {
-                privEstado.update { it.copy(error = "Contraseña Incorrecta") }
+            } else if (usuario.contraseña != hashPassword(actual.contraseña)) {
+                // Compara la contraseña ingresada (hasheada en el momento) con la guardada en Room
+                privEstado.update { it.copy(error = "Contraseña incorrecta") }
             } else {
                 val admin = esEmailAdmin(usuario.correo)
-                privEstado.update {it.copy(exito = true,esAdmin = admin,nombreUsuario = usuario.nombre, error = null) }
+                privEstado.update {
+                    it.copy(
+                        exito = true,
+                        esAdmin = admin,
+                        nombreUsuario = usuario.nombre,
+                        error = null
+                    )
+                }
             }
         }
     }

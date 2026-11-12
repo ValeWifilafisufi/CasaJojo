@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +40,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cl.ProyectoMovil.CasaJojo.data.room.PedidoEntity
 import cl.ProyectoMovil.CasaJojo.data.room.PlatoEntity
 import cl.ProyectoMovil.CasaJojo.model.TipoProducto
+import cl.ProyectoMovil.CasaJojo.notificaciones.NotificacionPedido
+import cl.ProyectoMovil.CasaJojo.notificaciones.PedirPermisoNotificaciones
 import cl.ProyectoMovil.CasaJojo.ui.components.ImagenProducto
 import cl.ProyectoMovil.CasaJojo.utils.guardarFotoDePlato
 import cl.ProyectoMovil.CasaJojo.viewmodel.AdminViewModel
@@ -50,8 +53,21 @@ private val FondoTarjeta = Color(0xFF1E1E1E)
 private val GrisTexto = Color(0xFFAAAAAA)
 private val LineaDivisora = Color(0xFF333333)
 
+// Orden estricto del flujo: solo permite avanzar hacia estados posteriores
+private val FLUJO_ESTADOS = listOf(
+    "Pendiente",
+    "En preparación",
+    "Listo para retiro",
+    "Entregado"
+)
+
 @Composable
 fun AdminScreen(viewModel: AdminViewModel) {
+    val contexto = LocalContext.current
+
+    // Reutilizamos el composable de permisos que ya tienen creado en el paquete notificaciones
+    PedirPermisoNotificaciones()
+
     var tabSeleccionada by remember { mutableIntStateOf(0) }
     val pedidos by viewModel.pedidos.collectAsStateWithLifecycle()
     val platos by viewModel.platosCatalogo.collectAsStateWithLifecycle()
@@ -104,7 +120,6 @@ fun AdminScreen(viewModel: AdminViewModel) {
                 Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Pedidos Actuales", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
 
-                    // Indicador de Cocina Activa
                     Row(
                         modifier = Modifier.border(1.dp, Color(0xFF1B5E20), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -118,7 +133,17 @@ fun AdminScreen(viewModel: AdminViewModel) {
 
             LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)) {
                 items(pedidos) { pedido ->
-                    PedidoAdminCard(pedido, onEstadoChange = { nuevoEstado -> viewModel.cambiarEstado(pedido, nuevoEstado) })
+                    PedidoAdminCard(
+                        pedido = pedido,
+                        onEstadoChange = { nuevoEstado ->
+                            viewModel.cambiarEstado(pedido, nuevoEstado)
+                            NotificacionPedido.mostrar(
+                                context = contexto,
+                                pedidoId = pedido.id,
+                                nuevoEstado = nuevoEstado
+                            )
+                        }
+                    )
                 }
             }
         } else {
@@ -173,8 +198,6 @@ fun CustomTab(titulo: String, icono: @Composable () -> Unit, seleccionado: Boole
     }
 }
 
-// Cómo ve el admin cada tipo de plato que trae un pedido (texto y color de la etiqueta).
-// Para cambiar los nombres que se muestran, edita solo este bloque.
 private fun TipoProducto.categoriaPedido(): Pair<String, Color> = when (this) {
     TipoProducto.DEL_DIA, TipoProducto.VEGETARIANO -> "Menú del día" to Color(0xFFF59E0B)
     TipoProducto.FIJO -> "Arma tu menú (fijo)" to Color(0xFF81C784)
@@ -192,7 +215,6 @@ private fun EtiquetaCategoria(texto: String, color: Color) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
     )
 }
-
 
 @Composable
 fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
@@ -219,7 +241,6 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(pedido.nombreCliente, style = MaterialTheme.typography.bodyMedium, color = GrisTexto)
 
-            // Qué pidió el cliente: menú del día o menú fijo (arma tu menú).
             val categorias = pedido.tipos.map { it.categoriaPedido() }.distinct()
             if (categorias.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
@@ -248,7 +269,6 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Botones de estado: 2 filas de 2 para que los textos quepan en pantallas angostas
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     BotonEstado("Pendiente", pedido.estado, Color(0xFFEF5350), Color(0xFF4A1A1A), Modifier.weight(1f)) { onEstadoChange("Pendiente") }
@@ -264,15 +284,34 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
 }
 
 @Composable
-fun BotonEstado(texto: String, estadoActual: String, colorActivoText: Color, colorActivoBg: Color, modifier: Modifier, onClick: () -> Unit) {
+fun BotonEstado(
+    texto: String,
+    estadoActual: String,
+    colorActivoText: Color,
+    colorActivoBg: Color,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val indiceActual = FLUJO_ESTADOS.indexOf(estadoActual)
+    val indiceBoton = FLUJO_ESTADOS.indexOf(texto)
+
     val seleccionado = estadoActual == texto
+    val habilitado = indiceBoton > indiceActual
+
     val bgColor = if (seleccionado) colorActivoBg else FondoOscuro
-    val contentColor = if (seleccionado) colorActivoText else GrisTexto
+    val contentColor = when {
+        seleccionado -> colorActivoText
+        habilitado -> Color.White
+        else -> GrisTexto
+    }
     val borderColor = if (seleccionado) colorActivoBg else LineaDivisora
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(40.dp),
+        enabled = habilitado,
+        modifier = modifier
+            .height(40.dp)
+            .alpha(if (seleccionado || habilitado) 1f else 0.35f),
         shape = RoundedCornerShape(50),
         color = bgColor,
         border = androidx.compose.foundation.BorderStroke(1.dp, borderColor)
@@ -290,7 +329,8 @@ fun PlatoAdminCard(
     onEliminar: () -> Unit,
     onCambiarDisponible: (Boolean) -> Unit
 ) {
-    val textoTipo = if (plato.tipo == TipoProducto.FIJO) "Plato" else "Menú preparado"
+    val textoTipo = if (plato.tipo == TipoProducto.FIJO) "Arma tu menú" else "Menú del día"
+    val esVegetariano = plato.etiqueta?.contains("Vegetariano", ignoreCase = true) == true
 
     Card(
         colors = CardDefaults.cardColors(containerColor = FondoTarjeta),
@@ -305,10 +345,18 @@ fun PlatoAdminCard(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(plato.nombre, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                Text("$textoTipo · ${plato.descripcion}", maxLines = 1, style = MaterialTheme.typography.bodySmall, color = GrisTexto)
+
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(textoTipo, style = MaterialTheme.typography.labelSmall, color = NaranjaJoJo, fontWeight = FontWeight.Bold)
+                    if (esVegetariano) {
+                        Text("· 🌱 Vegetariano", style = MaterialTheme.typography.labelSmall, color = Color(0xFF4CAF50), fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Text(plato.descripcion, maxLines = 1, style = MaterialTheme.typography.bodySmall, color = GrisTexto)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text("$${plato.precio}", style = MaterialTheme.typography.bodyMedium, color = NaranjaJoJo)
-                // Interruptor "disponible hoy": los clientes solo ven los platos disponibles.
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(
                         checked = plato.estaDisponible,
@@ -339,11 +387,18 @@ fun PlatoFormDialog(
     var descripcion by remember { mutableStateOf(platoInicial?.descripcion ?: "") }
     var precioStr by remember { mutableStateOf(platoInicial?.precio?.toString() ?: "") }
 
-    var tipoSeleccionado by remember { mutableStateOf(if (platoInicial?.tipo == TipoProducto.FIJO) "Plato" else "Menú Preparado") }
+    val opcionesCategorias = listOf("Menú del día", "Arma tu menú")
+    var tipoSeleccionado by remember {
+        mutableStateOf(
+            if (platoInicial?.tipo == TipoProducto.FIJO) "Arma tu menú" else "Menú del día"
+        )
+    }
     var expandirDropdown by remember { mutableStateOf(false) }
 
-    // Recurso nativo: la galería. El selector de fotos del sistema no pide permisos: el
-    // usuario elige una imagen y la app solo recibe esa. Se copia a la carpeta privada de la app.
+    var esVegetariano by remember {
+        mutableStateOf(platoInicial?.etiqueta?.contains("Vegetariano", ignoreCase = true) == true)
+    }
+
     var imagen by remember { mutableStateOf(platoInicial?.imagen) }
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
@@ -359,8 +414,6 @@ fun PlatoFormDialog(
             color = FondoTarjeta,
             modifier = Modifier.fillMaxWidth()
         ) {
-            // verticalScroll: con la foto el formulario es más alto; así el botón de guardar
-            // siempre se alcanza (pantallas bajas o teclado abierto).
             Column(modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState())) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column {
@@ -416,8 +469,8 @@ fun PlatoFormDialog(
                             value = tipoSeleccionado,
                             onValueChange = {},
                             readOnly = true,
-                            singleLine = true, // Evita que se formen dos líneas
-                            label = { Text("Tipo", color = GrisTexto) },
+                            singleLine = true,
+                            label = { Text("Categoría", color = GrisTexto) },
                             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandirDropdown) },
                             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NaranjaJoJo, unfocusedBorderColor = LineaDivisora, focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                             modifier = Modifier.menuAnchor()
@@ -427,7 +480,7 @@ fun PlatoFormDialog(
                             onDismissRequest = { expandirDropdown = false },
                             modifier = Modifier.background(FondoTarjeta)
                         ) {
-                            listOf("Plato", "Menú Preparado").forEach { opcion ->
+                            opcionesCategorias.forEach { opcion ->
                                 DropdownMenuItem(
                                     text = { Text(opcion, color = Color.White) },
                                     onClick = {
@@ -440,9 +493,34 @@ fun PlatoFormDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                // Foto del plato: vista previa + botón que abre la galería
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(FondoOscuro, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("¿Es vegetariano? 🌱", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text("Agrega el distintivo en el menú del cliente", color = GrisTexto, fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = esVegetariano,
+                        onCheckedChange = { esVegetariano = it },
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = Color(0xFF4CAF50),
+                            checkedThumbColor = Color.White,
+                            uncheckedTrackColor = LineaDivisora,
+                            uncheckedThumbColor = GrisTexto
+                        )
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ImagenProducto(
                         imagen = imagen,
@@ -475,13 +553,24 @@ fun PlatoFormDialog(
                     }
                     Button(
                         onClick = {
-                            val tipoFinal = if (tipoSeleccionado == "Plato") TipoProducto.FIJO else TipoProducto.DEL_DIA
+                            val tipoFinal = if (tipoSeleccionado == "Arma tu menú") TipoProducto.FIJO else TipoProducto.DEL_DIA
                             val precioFinal = precioStr.toIntOrNull() ?: 0
+                            val etiquetaFinal = if (esVegetariano) "Vegetariano" else null
 
                             val platoAGuardar = platoInicial?.copy(
-                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal, imagen = imagen
+                                nombre = nombre,
+                                descripcion = descripcion,
+                                precio = precioFinal,
+                                tipo = tipoFinal,
+                                etiqueta = etiquetaFinal,
+                                imagen = imagen
                             ) ?: PlatoEntity(
-                                nombre = nombre, descripcion = descripcion, precio = precioFinal, tipo = tipoFinal, imagen = imagen
+                                nombre = nombre,
+                                descripcion = descripcion,
+                                precio = precioFinal,
+                                tipo = tipoFinal,
+                                etiqueta = etiquetaFinal,
+                                imagen = imagen
                             )
                             onGuardar(platoAGuardar, esNuevo)
                         },
