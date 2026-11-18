@@ -21,18 +21,23 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
-        // Deja agendado el próximo recordatorio local
+        // Deja agendado el próximo recordatorio local en el sistema
         Recordatorio.crearCanal(this)
         Recordatorio.programarSiguiente(this)
-        Recordatorio.mostrar(this) // Muestra notificación de prueba al abrir la app
 
-        // Inicializar canal de Notificaciones Push (FCM) y suscribirse al tema general
+        // Inicializar canal de Notificaciones Push (FCM), suscribirse al tema general e imprimir token en Logcat
         NotificacionesFCM.crearCanal(this)
         NotificacionesFCM.suscribirATema(NotificacionesFCM.TEMA_GENERAL)
         NotificacionesFCM.obtenerToken { }
+
         setContent {
             CasaJojoTheme {
-                PedirPermisoNotificaciones()
+                PedirPermisoNotificaciones(
+                    onPermisoConcedido = {
+                        // Una vez concedido el permiso, mostramos la notificación de prueba
+                        Recordatorio.mostrar(this, forzar = true)
+                    }
+                )
                 AppNavigation()
             }
         }

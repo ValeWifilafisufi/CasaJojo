@@ -33,27 +33,32 @@ object Recordatorio {
     private const val REQUEST_ALARMA = 2001
     private const val REQUEST_ABRIR_APP = 2002
 
-    // Desde Android 8 toda notificación necesita un canal. Crearlo varias veces no hace daño.
+    // Desde Android 8 toda notificación necesita un canal.
     fun crearCanal(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val canal = NotificationChannel(
             CANAL_ID,
             "Recordatorio de pedido",
-            NotificationManager.IMPORTANCE_DEFAULT
-        ).apply { description = "Aviso para pedir el almuerzo a tiempo" }
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Aviso para pedir el almuerzo a tiempo"
+            enableVibration(true)
+        }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
 
     // Agenda (o reemplaza) la alarma del próximo recordatorio.
-    // setAndAllowWhileIdle: suena aunque el teléfono esté en reposo y no exige permisos
-    // especiales; a cambio, Android puede atrasarla unos minutos.
     fun programarSiguiente(context: Context) {
-        val alarmManager = context.getSystemService(AlarmManager::class.java)
-        alarmManager.setAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            proximoDisparo().timeInMillis,
-            intentAlarma(context)
-        )
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        try {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                proximoDisparo().timeInMillis,
+                intentAlarma(context)
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     // Primer instante futuro con la hora del recordatorio que caiga en un día de atención.
@@ -80,12 +85,14 @@ object Recordatorio {
     }
 
     @SuppressLint("MissingPermission") // el permiso se comprueba en puedeNotificar()
-    fun mostrar(context: Context) {
+    fun mostrar(context: Context, forzar: Boolean = false) {
         if (!puedeNotificar(context)) return
 
-        // Si Android atrasó la alarma y ya pasó el límite, el aviso ya no sirve: igual que el banner.
-        val hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        if (avisoSegunHora(hora) != AvisoHorario.PEDIR_ANTES_DEL_LIMITE) return
+        // Solo filtra horario si NO es una prueba/demostración (forzar = true)
+        if (!forzar) {
+            val hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            if (avisoSegunHora(hora) != AvisoHorario.PEDIR_ANTES_DEL_LIMITE) return
+        }
 
         crearCanal(context)
 
@@ -108,6 +115,8 @@ object Recordatorio {
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setContentIntent(abrirApp)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(true)
             .build()
 
