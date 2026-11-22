@@ -3,6 +3,7 @@ package cl.ProyectoMovil.CasaJojo.ui.views
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,8 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.RestaurantMenu
 import androidx.compose.material.icons.outlined.Schedule
@@ -43,7 +46,10 @@ import cl.ProyectoMovil.CasaJojo.model.TipoProducto
 import cl.ProyectoMovil.CasaJojo.notificaciones.NotificacionPedido
 import cl.ProyectoMovil.CasaJojo.notificaciones.PedirPermisoNotificaciones
 import cl.ProyectoMovil.CasaJojo.ui.components.ImagenProducto
+import cl.ProyectoMovil.CasaJojo.utils.compartirTexto
+import cl.ProyectoMovil.CasaJojo.utils.copiarAlPortapapeles
 import cl.ProyectoMovil.CasaJojo.utils.guardarFotoDePlato
+import cl.ProyectoMovil.CasaJojo.utils.mensajePedidoListo
 import cl.ProyectoMovil.CasaJojo.viewmodel.AdminViewModel
 import kotlinx.coroutines.launch
 
@@ -218,6 +224,7 @@ private fun EtiquetaCategoria(texto: String, color: Color) {
 
 @Composable
 fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
+    val contexto = LocalContext.current
     Card(
         colors = CardDefaults.cardColors(containerColor = FondoTarjeta),
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
@@ -277,6 +284,49 @@ fun PedidoAdminCard(pedido: PedidoEntity, onEstadoChange: (String) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     BotonEstado("Listo para retiro", pedido.estado, Color(0xFF81C784), Color(0xFF1B3B22), Modifier.weight(1f)) { onEstadoChange("Listo para retiro") }
                     BotonEstado("Entregado", pedido.estado, Color(0xFF64B5F6), Color(0xFF12304A), Modifier.weight(1f)) { onEstadoChange("Entregado") }
+                }
+            }
+
+            if (pedido.estado == "Listo para retiro") {
+                val mensaje = mensajePedidoListo(pedido.nombreCliente, pedido.horaRetiro)
+
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalDivider(color = LineaDivisora)
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("AVISAR AL CLIENTE", color = GrisTexto, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = {
+                            compartirTexto(
+                                context = contexto,
+                                texto = mensaje,
+                                asunto = "Tu pedido en Casa JoJo está listo",
+                                titulo = "Enviar aviso al cliente"
+                            )
+                        },
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, NaranjaJoJo),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NaranjaJoJo)
+                    ) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Enviar aviso", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                    OutlinedButton(
+                        onClick = { copiarAlPortapapeles(contexto, mensaje) },
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, NaranjaJoJo),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = NaranjaJoJo)
+                    ) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Copiar", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
             }
         }
@@ -554,6 +604,7 @@ fun PlatoFormDialog(
                     Button(
                         onClick = {
                             val tipoFinal = if (tipoSeleccionado == "Arma tu menú") TipoProducto.FIJO else TipoProducto.DEL_DIA
+                            val esDelDiaFinal = tipoFinal == TipoProducto.DEL_DIA
                             val precioFinal = precioStr.toIntOrNull() ?: 0
                             val etiquetaFinal = if (esVegetariano) "Vegetariano" else null
 
@@ -562,6 +613,7 @@ fun PlatoFormDialog(
                                 descripcion = descripcion,
                                 precio = precioFinal,
                                 tipo = tipoFinal,
+                                esDelDia = esDelDiaFinal,
                                 etiqueta = etiquetaFinal,
                                 imagen = imagen
                             ) ?: PlatoEntity(
@@ -569,6 +621,7 @@ fun PlatoFormDialog(
                                 descripcion = descripcion,
                                 precio = precioFinal,
                                 tipo = tipoFinal,
+                                esDelDia = esDelDiaFinal,
                                 etiqueta = etiquetaFinal,
                                 imagen = imagen
                             )

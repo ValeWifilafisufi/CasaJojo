@@ -29,3 +29,5 @@ const val MINUTO_RECORDATORIO = 0
 val DIAS_RECORDATORIO = listOf(
     Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY
 )
+
+const val LINK_UBICACION_LOCAL = "https://share.google/ghJGkVGzzseMEK5PF"

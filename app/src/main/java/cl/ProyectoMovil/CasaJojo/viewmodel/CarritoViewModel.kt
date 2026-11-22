@@ -50,7 +50,8 @@ class CarritoViewModel(application: Application) : AndroidViewModel(application)
                 nombre = plato.nombre,
                 imagen = plato.imagen,
                 precioUnitario = plato.precio,
-                acompanamiento = acompanamiento
+                acompanamiento = acompanamiento,
+                tipo = plato.tipo
             )
         }
         actual.copy(items = nuevos)
@@ -87,7 +88,9 @@ class CarritoViewModel(application: Application) : AndroidViewModel(application)
                     descripcionItems = descripcion,
                     total = totalPedido,
                     horaRetiro = hora,
-                    estado = "Pendiente"
+                    estado = "Pendiente",
+                    // "DEL_DIA,FIJO" el panel del admin lo usa para las etiquetas del pedido
+                    tiposProducto = actual.items.map { it.tipo.name }.distinct().joinToString(",")
                 )
             )
         }
