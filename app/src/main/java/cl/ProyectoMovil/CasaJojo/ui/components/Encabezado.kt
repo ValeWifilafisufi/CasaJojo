@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import cl.ProyectoMovil.CasaJojo.utils.estaAbierto
 import cl.ProyectoMovil.CasaJojo.utils.fechaDeHoy
 
 @Composable
@@ -41,13 +40,13 @@ fun Encabezado(
     nombreUsuario: String? = null,
     esAdmin: Boolean = false,
     mostrarCarrito: Boolean = true,
+    tiendaAbierta: Boolean = true,
     onAbrirCarrito: () -> Unit,
     onAbrirPerfil: () -> Unit = {},
     onCerrarSesion: () -> Unit = {},
     onIrAMenu: () -> Unit = {},
     onIrAAdmin: () -> Unit = {}
 ) {
-    val abierto = estaAbierto()
     var menuExpandido by remember { mutableStateOf(false) }
 
     Row(
@@ -88,11 +87,11 @@ fun Encabezado(
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Surface(
-                color = if (abierto) Color(0xFF2E7D32) else Color(0xFFC62828),
+                color = if (tiendaAbierta) Color(0xFF2E7D32) else Color(0xFFC62828),
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
-                    text = if (abierto) "Abierto" else "Cerrado",
+                    text = if (tiendaAbierta) "Abierto" else "Cerrado",
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,

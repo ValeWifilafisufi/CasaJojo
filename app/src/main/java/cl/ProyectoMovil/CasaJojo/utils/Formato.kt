@@ -31,9 +31,15 @@ fun horasDeRetiro(): List<String> =
         String.format(Locale.ROOT, "%02d:%02d", it / 60, it % 60)
     }
 
-// El parámetro "ahora" permite probarla con una hora fija; por defecto es la hora actual.
-fun estaAbierto(ahora: Calendar = Calendar.getInstance()): Boolean {
-    val horaActual = ahora.get(Calendar.HOUR_OF_DAY) // Retorna la hora en formato 0 a 23
+// Función para determinar si el local está abierto.
+// Se puede pasar una hora específica para pruebas.
+// Si el parámetro "esFeriado" es true, fuerza el estado a Cerrado.
+fun estaAbierto(
+    ahora: Calendar = Calendar.getInstance(),
+    esFeriado: Boolean = false
+): Boolean {
+    if (esFeriado) return false // Si es feriado, está cerrado todo el día
 
+    val horaActual = ahora.get(Calendar.HOUR_OF_DAY) // Retorna la hora en formato 0 a 23
     return horaActual in HORA_APERTURA until HORA_CIERRE
 }

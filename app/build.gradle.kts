@@ -57,6 +57,10 @@ dependencies {
     implementation(libs.firebase.firestore) // Base de datos en la nube
     implementation(libs.firebase.auth) // Autenticación segura de Google
 
+    // Retrofit (Consumo de APIs externas)
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+
     // Room base de datos SQLite
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

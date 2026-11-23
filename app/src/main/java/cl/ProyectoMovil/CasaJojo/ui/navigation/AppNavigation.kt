@@ -25,6 +25,7 @@ import cl.ProyectoMovil.CasaJojo.viewmodel.AdminViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.AuthViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.CarritoViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.LoginViewModel
+import cl.ProyectoMovil.CasaJojo.viewmodel.MenuViewModel
 import cl.ProyectoMovil.CasaJojo.viewmodel.RegistroViewModel
 
 private const val RUTA_MENU = "menu"
@@ -36,9 +37,11 @@ private const val RUTA_LOGIN = "login"
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val menuViewModel: MenuViewModel = viewModel()
     val carritoViewModel: CarritoViewModel = viewModel()
     val authViewModel: AuthViewModel = viewModel()
 
+    val menuEstado by menuViewModel.estado.collectAsStateWithLifecycle()
     val carritoEstado by carritoViewModel.estado.collectAsStateWithLifecycle()
     val sesionEstado by authViewModel.sesion.collectAsStateWithLifecycle()
     val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -52,6 +55,7 @@ fun AppNavigation() {
                     nombreUsuario = sesionEstado.nombreUsuario,
                     esAdmin = sesionEstado.esAdmin,
                     mostrarCarrito = (rutaActual != RUTA_ADMIN),
+                    tiendaAbierta = menuEstado.estaAbierto,
                     onAbrirCarrito = { navController.navigate(RUTA_CARRITO) },
                     onAbrirPerfil = { navController.navigate(RUTA_LOGIN) },
                     onCerrarSesion = {
@@ -75,7 +79,7 @@ fun AppNavigation() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(RUTA_MENU) {
-                MenuScreen(carritoViewModel = carritoViewModel)
+                MenuScreen(carritoViewModel = carritoViewModel, viewModel = menuViewModel)
             }
 
             composable(RUTA_CARRITO) {
