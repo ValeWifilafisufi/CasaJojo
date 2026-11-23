@@ -9,9 +9,9 @@
               <option name="connection">
                 <ConnectionSetting>
                   <option name="appId" value="cl.ProyectoMovil.CasaJojo" />
-                  <option name="mobileSdkAppId" value="1:699345512876:android:7ee2d0bac5cc544aa37209" />
-                  <option name="projectId" value="casajojo-b4ee7" />
-                  <option name="projectNumber" value="699345512876" />
+                  <option name="mobileSdkAppId" value="1:618762304308:android:fc5ff1713a8ee02a984361" />
+                  <option name="projectId" value="casajojo-43c16" />
+                  <option name="projectNumber" value="618762304308" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

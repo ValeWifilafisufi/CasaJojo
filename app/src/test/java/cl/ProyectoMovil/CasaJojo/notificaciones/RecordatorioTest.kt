@@ -40,4 +40,49 @@ class RecordatorioTest {
         assertEquals(0, resultado.get(Calendar.SECOND))
         assertEquals(0, resultado.get(Calendar.MILLISECOND))
     }
+
+    @Test
+    fun aLaHoraExactaAgendaParaElDiaHabilSiguiente() {
+        val ahora = calendarEnDiaYHoraRecordatorio(Calendar.MONDAY)
+
+        val resultado = Recordatorio.proximoDisparo(ahora)
+
+        assertEquals(Calendar.TUESDAY, resultado.get(Calendar.DAY_OF_WEEK))
+        assertEquals(HORA_RECORDATORIO, resultado.get(Calendar.HOUR_OF_DAY))
+    }
+
+    @Test
+    fun despuesDeLaHoraAgendaParaElDiaSiguiente() {
+        val ahora = calendarEnDiaYHoraRecordatorio(Calendar.WEDNESDAY).apply {
+            add(Calendar.MINUTE, 10)
+        }
+
+        val resultado = Recordatorio.proximoDisparo(ahora)
+
+        assertEquals(Calendar.THURSDAY, resultado.get(Calendar.DAY_OF_WEEK))
+    }
+
+    @Test
+    fun elViernesDespuesDeLaHoraSaltaAlLunes() {
+        val ahora = calendarEnDiaYHoraRecordatorio(Calendar.FRIDAY).apply {
+            add(Calendar.MINUTE, 10)
+        }
+
+        val resultado = Recordatorio.proximoDisparo(ahora)
+
+        assertEquals(Calendar.MONDAY, resultado.get(Calendar.DAY_OF_WEEK))
+    }
+
+    @Test
+    fun elFinDeSemanaSaltaAlLunes() {
+        for (dia in listOf(Calendar.SATURDAY, Calendar.SUNDAY)) {
+            val ahora = calendarEnDiaYHoraRecordatorio(dia).apply {
+                add(Calendar.MINUTE, -10)
+            }
+
+            val resultado = Recordatorio.proximoDisparo(ahora)
+
+            assertEquals(Calendar.MONDAY, resultado.get(Calendar.DAY_OF_WEEK))
+        }
+    }
 }

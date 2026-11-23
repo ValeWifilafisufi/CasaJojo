@@ -19,9 +19,10 @@ fun formatearPrecio(precio: Int): String {
 // Fecha de hoy en español, por ejemplo: "Jueves 24 de septiembre".
 // Se usa SimpleDateFormat y no java.time porque java.time exige Android 8 (API 26)
 // y esta app soporta desde Android 7 (minSdk 24) posible cambio)??
-fun fechaDeHoy(): String {
+// El parámetro "hoy" permite probarla con una fecha fija; por defecto es la fecha actual.
+fun fechaDeHoy(hoy: Date = Date()): String {
     val formato = SimpleDateFormat("EEEE d 'de' MMMM", Locale.forLanguageTag("es-CL"))
-    return formato.format(Date()).replaceFirstChar { it.uppercase() }
+    return formato.format(hoy).replaceFirstChar { it.uppercase() }
 }
 
 // Horas de retiro disponibles: "12:00", "12:15", ... "16:00".
@@ -30,8 +31,8 @@ fun horasDeRetiro(): List<String> =
         String.format(Locale.ROOT, "%02d:%02d", it / 60, it % 60)
     }
 
-fun estaAbierto(): Boolean {
-    val ahora = Calendar.getInstance()
+// El parámetro "ahora" permite probarla con una hora fija; por defecto es la hora actual.
+fun estaAbierto(ahora: Calendar = Calendar.getInstance()): Boolean {
     val horaActual = ahora.get(Calendar.HOUR_OF_DAY) // Retorna la hora en formato 0 a 23
 
     return horaActual in HORA_APERTURA until HORA_CIERRE
