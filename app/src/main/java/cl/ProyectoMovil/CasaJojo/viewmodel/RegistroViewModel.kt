@@ -29,7 +29,7 @@ data class RegistroUiState(
 
 class RegistroViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val usuarioRepository = UsuarioRepository()
+    private val usuarioRepository by lazy { UsuarioRepository() }
     private val privEstado = MutableStateFlow(RegistroUiState())
     val estado: StateFlow<RegistroUiState> = privEstado.asStateFlow()
 
