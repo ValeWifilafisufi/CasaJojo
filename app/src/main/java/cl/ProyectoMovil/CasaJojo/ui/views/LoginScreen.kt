@@ -31,26 +31,36 @@ import cl.ProyectoMovil.CasaJojo.R
 import cl.ProyectoMovil.CasaJojo.ui.components.CampoPassword
 import cl.ProyectoMovil.CasaJojo.utils.esEmailValido
 import cl.ProyectoMovil.CasaJojo.viewmodel.LoginViewModel
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.painterResource
 
 @Composable
 fun AnimacionLogin() {
-    val composicion by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.animacion_food))
-    val progreso by animateLottieCompositionAsState(
-        composition = composicion,
-        iterations = LottieConstants.IterateForever
+    val transition = rememberInfiniteTransition(label = "latido_logo")
+    val escala by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "escala_animacion"
     )
 
-    LottieAnimation(
-        composition = composicion,
-        progress = { progreso },
+    Image(
+        painter = painterResource(id = R.drawable.casajojologo),
+        contentDescription = "Logo Animado de Casa JoJo",
         modifier = Modifier
             .size(200.dp)
             .padding(bottom = 16.dp)
+            .scale(escala)
     )
 }
 
