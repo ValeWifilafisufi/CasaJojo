@@ -106,27 +106,25 @@ El administrador es quien inicia sesión con un correo del dominio `@AdminCasaJo
 
 | Inicio de sesión | Registro | Menú del día |
 |:---:|:---:|:---:|
-| ![Login](<img width="1600" height="2560" alt="Inicio de sesión" src="https://github.com/user-attachments/assets/e8805187-d4a3-4163-9a17-1f4d349516f5" />) 
-<img width="1600" height="2560" alt="Screenshot_20261204_002322_CasaJojo" src="https://github.com/user-attachments/assets/70bda571-50fd-4fa0-b1ca-ca0006afe7fd" />
-| ![Registro]() | ![Menú]() |
+| <img width="230" alt="login" src="https://github.com/user-attachments/assets/0690301b-bd66-49a5-bf78-203bfc31727d" /> | <img width="230" alt="Registro_Usuario" src="https://github.com/user-attachments/assets/3b2f70d0-26b3-4da6-b70c-74941fd1bd4e" /> | <img width="230" alt="Menu" src="https://github.com/user-attachments/assets/444edf23-2800-462d-825b-1a7bebb9a7cd" /> |
 
 | Selección de agregado | Carrito y hora de retiro | Pedido confirmado |
 |:---:|:---:|:---:|
-| ![Agregado](docs/capturas/04-agregado.png) | ![Carrito](docs/capturas/05-carrito.png) | ![Confirmación](docs/capturas/06-confirmacion.png) |
+| <img width="230" alt="agregado" src="https://github.com/user-attachments/assets/6c3dbc59-953d-4e1c-bb1a-d78bce5ad883" /> | <img width="230" alt="carrito" src="https://github.com/user-attachments/assets/fc92e7e0-8df4-4075-ba59-dd92d024e3e7" /> | <img width="230" alt="confirmado" src="https://github.com/user-attachments/assets/677b4c2d-0e5d-40eb-8103-c84f53507225" /> |
 
 | Aviso de feriado | Aviso de horario |
 |:---:|:---:|
-| ![Feriado](docs/capturas/07-feriado.png) | ![Horario](docs/capturas/08-aviso-horario.png) |
+| <img width="300" alt="feriado" src="https://github.com/user-attachments/assets/ebc41571-e000-4d90-b78e-905996465d4e" /> | <img width="300" alt="aviso" src="https://github.com/user-attachments/assets/8c642dc0-2fb8-4f21-9514-8a72a217436e" /> |
 
 ### Administrador
 
-| Pedidos actuales | Estados del pedido | Aviso al cliente |
+| Pedidos actuales | Estados del pedido | Avisos al cliente |
 |:---:|:---:|:---:|
-| ![Pedidos](docs/capturas/09-admin-pedidos.png) | ![Estados](docs/capturas/10-admin-estados.png) | ![Aviso](docs/capturas/11-admin-aviso.png) |
+| <img width="230" alt="pedidos" src="https://github.com/user-attachments/assets/975c15e5-040d-47e0-b05c-41fe032d0c5e" /> | <img width="230" alt="estados" src="https://github.com/user-attachments/assets/5f6e00b3-8553-43b8-b452-87eceb077716" /> | <img width="230" alt="avisos" src="https://github.com/user-attachments/assets/05198fb2-4a94-44fd-82c2-3bc006f52845" /> |
 
 | Gestión del menú | Agregar / editar plato |
 |:---:|:---:|
-| ![Gestión](docs/capturas/12-admin-menu.png) | ![Plato](docs/capturas/13-admin-plato.png) |
+| <img width="230" alt="gestion" src="https://github.com/user-attachments/assets/ab39bd36-3a38-479c-8599-26a02c8e2a7e" /> | <img width="230" alt="agregar_editar" src="https://github.com/user-attachments/assets/bffa04df-57f0-4f31-9246-94b5413e07b8" /> |
 
 ---
 
